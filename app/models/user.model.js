@@ -28,6 +28,10 @@ const userSchema = new mongoose.Schema(
       min: 18,
       max: 60,
     },
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

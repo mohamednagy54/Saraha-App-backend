@@ -2,12 +2,38 @@ import User from '../../models/user.model.js'
 import { NotFoundError } from '../../utils/customErrors.js'
 
 export const getProfile = async (req, res, next) => {
-  const { userId } = req.user
+  const user = await User.findById(req.user.userId).select('-password')
+  if (!user || user.isDeleted) {
+    throw new NotFoundError('User not found')
+  }
+  res.status(200).json({ message: 'Success', user })
+}
 
-  const user = await User.findById(userId).select('-password')
+export const updateProfile = async (req, res, next) => {
+  const { name, phone, age } = req.body
+  const user = await User.findByIdAndUpdate(
+    req.user.userId,
+    { name, phone, age },
+    { new: true, runValidators: true },
+  ).select('-password')
+
+  if (!user || user.isDeleted) {
+    throw new NotFoundError('User not found')
+  }
+
+  res.status(200).json({ message: 'Profile updated successfully', user })
+}
+
+export const softDelete = async (req, res, next) => {
+  const user = await User.findByIdAndUpdate(
+    req.user.userId,
+    { isDeleted: true },
+    { new: true },
+  )
+
   if (!user) {
     throw new NotFoundError('User not found')
   }
 
-  res.status(200).json({ message: 'User profile fetched successfully', user })
+  res.status(200).json({ message: 'Profile deleted successfully' })
 }

@@ -71,14 +71,14 @@ export const signup = async (req, res, next) => {
 export const login = async (req, res, next) => {
   const { email, password } = req.body
 
-  const user = await User.findOne({ email })
+  const user = await User.findOne({ email, isDeleted: false })
   if (!user) {
-    throw new UnauthorizedError('User not found or invalid password')
+    throw new UnauthorizedError('Invalid Credentials')
   }
 
   const isMatch = await bcrypt.compare(password, user.password)
   if (!isMatch) {
-    throw new UnauthorizedError('User not found or invalid password')
+    throw new UnauthorizedError('Invalid Credentials')
   }
 
   const { accessToken, refreshToken } = generateTokens(user._id)

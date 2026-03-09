@@ -15,6 +15,7 @@ connectDB()
 
 app.use('/auth', allRouter.authRouter)
 app.use('/users', allRouter.userRouter)
+app.use('/messages', allRouter.messageRouter)
 
 app.use((req, res, next) => {
   next(new NotFoundError(`Route ${req.originalUrl} not found`))

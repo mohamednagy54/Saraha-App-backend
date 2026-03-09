@@ -1,11 +1,24 @@
-import { Router } from 'express'
 import authentication from '../../middleware/authentication.js'
+import validate from '../../middleware/validation.js'
+import * as userValidation from './users.validation.js'
 import * as userService from './users.services.js'
 import { asyncHandler } from '../../utils/errorHandling.js'
+import { Router } from 'express'
 
 const router = Router()
 
-// Get logged-in user profile
+// Get profile
 router.get('/profile', authentication, asyncHandler(userService.getProfile))
+
+// Update profile
+router.put(
+  '/profile',
+  authentication,
+  validate(userValidation.updateProfileSchema),
+  asyncHandler(userService.updateProfile),
+)
+
+// Soft delete
+router.delete('/profile', authentication, asyncHandler(userService.softDelete))
 
 export default router
