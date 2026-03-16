@@ -37,3 +37,26 @@ export const softDelete = async (req, res, next) => {
 
   res.status(200).json({ message: 'Profile deleted successfully' })
 }
+
+export const uploadProfileImage = async (req, res, next) => {
+  if (!req.file) {
+    throw new NotFoundError('No image file provided')
+  }
+
+  const imagePath = req.file.path.replace(/\\/g, '/')
+
+  const user = await User.findByIdAndUpdate(
+    req.user.userId,
+    { profileImage: imagePath },
+    { new: true },
+  ).select('-password')
+
+  if (!user || user.isDeleted) {
+    throw new NotFoundError('User not found')
+  }
+
+  res.status(200).json({
+    message: 'Profile image uploaded successfully',
+    profileImage: imagePath,
+  })
+}

@@ -10,6 +10,7 @@ const PORT = process.env.PORT || 3000
 const app = express()
 
 app.use(express.json())
+app.use('/uploads', express.static('uploads'))
 
 connectDB()
 
@@ -26,3 +27,4 @@ app.use(globalErrorHandler)
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`)
 })
+

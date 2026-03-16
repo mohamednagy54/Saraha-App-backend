@@ -1,5 +1,6 @@
 import authentication from '../../middleware/authentication.js'
 import validate from '../../middleware/validation.js'
+import upload from '../../middleware/multer.js'
 import * as userValidation from './users.validation.js'
 import * as userService from './users.services.js'
 import { asyncHandler } from '../../utils/errorHandling.js'
@@ -16,6 +17,14 @@ router.put(
   authentication,
   validate(userValidation.updateProfileSchema),
   asyncHandler(userService.updateProfile),
+)
+
+// Upload profile image
+router.put(
+  '/profile/image',
+  authentication,
+  upload.single('profileImage'),
+  asyncHandler(userService.uploadProfileImage),
 )
 
 // Soft delete
