@@ -5,11 +5,19 @@ import * as userValidation from './users.validation.js'
 import * as userService from './users.services.js'
 import { asyncHandler } from '../../utils/errorHandling.js'
 import { Router } from 'express'
+import { softAuth } from '../../middleware/softAuth.js'
 
 const router = Router()
 
 // Get profile
 router.get('/profile', authentication, asyncHandler(userService.getProfile))
+
+// Get public profile (increments visit count)
+router.get(
+  '/:userId/profile',
+  softAuth,
+  asyncHandler(userService.getPublicProfile),
+)
 
 // Update profile
 router.put(
@@ -25,6 +33,21 @@ router.put(
   authentication,
   upload.single('profileImage'),
   asyncHandler(userService.uploadProfileImage),
+)
+
+// Remove profile image
+router.delete(
+  '/profile/image',
+  authentication,
+  asyncHandler(userService.removeProfileImage),
+)
+
+// Upload cover images
+router.put(
+  '/profile/cover',
+  authentication,
+  upload.array('coverImages', 4),
+  asyncHandler(userService.uploadCoverImages),
 )
 
 // Soft delete

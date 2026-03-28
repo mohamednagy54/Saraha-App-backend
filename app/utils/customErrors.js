@@ -28,3 +28,9 @@ export class BadRequestError extends AppError {
     super(message, 400)
   }
 }
+
+export class LockedError extends AppError {
+  constructor(message = 'Account locked') {
+    super(message, 423)
+  }
+}

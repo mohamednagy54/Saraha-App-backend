@@ -1,7 +1,8 @@
 import jwt from 'jsonwebtoken'
 import { UnauthorizedError } from '../utils/customErrors.js'
+import User from '../models/user.model.js'
 
-const authentication = (req, res, next) => {
+const authentication = async (req, res, next) => {
   try {
     const { authorization } = req.headers
 
@@ -17,7 +18,23 @@ const authentication = (req, res, next) => {
       token,
       process.env.JWT_ACCESS_SECRET || 'your_access_secret_here',
     )
-    req.user = { userId: decoded.userId }
+
+    const user = await User.findById(decoded.userId)
+    if (!user || user.isDeleted) {
+      return next(new UnauthorizedError('User not found or deleted'))
+    }
+
+    // Check if password was changed after token issuance
+    if (user.passwordChangedAt) {
+      const changedAt = parseInt(user.passwordChangedAt.getTime() / 1000, 10)
+      if (decoded.iat < changedAt) {
+        return next(
+          new UnauthorizedError('Password changed. Please log in again.'),
+        )
+      }
+    }
+
+    req.user = user
 
     next()
   } catch (error) {

@@ -40,11 +40,52 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    coverImages: [
+      {
+        type: String,
+      },
+    ],
+    gallery: [
+      {
+        type: String,
+      },
+    ],
+    loginAttempts: {
+      type: Number,
+      default: 0,
+    },
+    lockUntil: {
+      type: Date,
+      default: null,
+    },
+    twoFactorEnabled: {
+      type: Boolean,
+      default: false,
+    },
+    passwordChangedAt: {
+      type: Date,
+      default: null,
+    },
+    emailVerificationDeadline: {
+      type: Date,
+      default: null,
+    },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
+    visitCount: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,
   },
 )
+
+userSchema.index({ emailVerificationDeadline: 1 }, { expireAfterSeconds: 0 })
 
 const User = mongoose.model('User', userSchema)
 
